@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>org.parent</groupId><artifactId>parent</artifactId><version>${parent.version}</version><relativePath/></parent>
+  <artifactId>child</artifactId><version>${revision}</version><packaging>jar</packaging>
+  <name>Raw &amp; Honest</name><description><![CDATA[No ${property} expansion <here>]]></description><url>https://example.org/${artifactId}</url>
+  <properties><z-last>z</z-last><revision>1.2-SNAPSHOT</revision><java.version>21</java.version><custom_name>${revision}</custom_name><属性>原始</属性></properties>
+  <dependencies>
+    <dependency><groupId>org.example</groupId><artifactId>library</artifactId><version>${library.version}</version><scope>runtime</scope><optional>${feature.enabled}</optional><type>test-jar</type><classifier>tests</classifier>
+      <exclusions><exclusion><groupId>bad.group</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+  </dependencies>
+  <dependencyManagement><dependencies><dependency><groupId>org.bom</groupId><artifactId>platform</artifactId><version>${bom.version}</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+  <repositories><repository><id>custom</id><name>Custom Repository</name><url>https://example.org/maven</url><layout>default</layout>
+    <releases><enabled>true</enabled><updatePolicy>daily</updatePolicy><checksumPolicy>fail</checksumPolicy></releases>
+    <snapshots><enabled>${snapshots.enabled}</enabled><updatePolicy>always</updatePolicy><checksumPolicy>warn</checksumPolicy></snapshots>
+  </repository></repositories>
+  <licenses><license><name>MIT</name><url>https://opensource.org/license/mit</url><distribution>repo</distribution><comments>Copyright retained</comments></license></licenses>
+  <developers><developer><id>dev</id><name>A Developer</name><email>dev@example.org</email><url>https://example.org/dev</url><organization>Example</organization><organizationUrl>https://example.org</organizationUrl><roles><role>maintainer</role><role>developer</role></roles><timezone>UTC</timezone><properties><contact.preferred>email</contact.preferred></properties></developer></developers>
+  <scm><connection>scm:git:https://example.org/demo.git</connection><developerConnection>scm:git:ssh://example.org/demo.git</developerConnection><tag>${revision}</tag><url>https://example.org/demo</url></scm>
+  <build><plugins><plugin><artifactId>not-a-dependency</artifactId></plugin></plugins></build>
+  <profiles><profile><dependencies><dependency><artifactId>not-direct</artifactId></dependency></dependencies></profile></profiles>
+</project>

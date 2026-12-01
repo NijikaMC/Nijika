@@ -1,0 +1,13 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>org.parent</groupId><artifactId>parent</artifactId><version>1</version><relativePath/></parent>
+  <artifactId>demo</artifactId><version>${revision}</version><packaging>jar</packaging>
+  <name>Fixture</name><description>Raw fixture</description><url>https://example.org/project</url>
+  <properties><revision>1.0</revision><flag>true</flag></properties>
+  <dependencies><dependency><groupId>org.dep</groupId><artifactId>library</artifactId><version>${revision}</version><scope>runtime</scope><optional>${flag}</optional><type>jar</type><classifier>client</classifier><exclusions><exclusion><groupId>org.exclude</groupId><artifactId>excluded</artifactId></exclusion></exclusions></dependency></dependencies>
+  <dependencyManagement><dependencies><dependency><groupId>org.bom</groupId><artifactId>bom</artifactId><version>2</version><type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+  <repositories><repository><id>fixture</id><name>Fixture</name><url>https://example.org/maven/</url><layout>default</layout><releases><enabled>${flag}</enabled><updatePolicy>daily</updatePolicy><checksumPolicy>fail</checksumPolicy></releases><snapshots><enabled>false</enabled></snapshots></repository></repositories>
+  <licenses><license><name>MIT</name><url>https://example.org/license</url><distribution>repo</distribution><comments>Fixture license</comments></license></licenses>
+  <developers><developer><id>dev</id><name>Developer</name><email>dev@example.org</email><url>https://example.org/dev</url><organization>Example</organization><organizationUrl>https://example.org</organizationUrl><roles><role>developer</role></roles><timezone>UTC</timezone><properties><team>nijika</team></properties></developer></developers>
+  <scm><connection>scm:git:https://example.org/nijika.git</connection><developerConnection>scm:git:ssh://example.org/nijika.git</developerConnection><tag>HEAD</tag><url>https://example.org/nijika</url></scm>
+</project>

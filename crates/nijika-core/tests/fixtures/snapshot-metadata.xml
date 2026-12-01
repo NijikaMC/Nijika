@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<metadata xmlns="http://maven.apache.org/METADATA/1.1.0">
+  <groupId>org.example</groupId><artifactId>demo</artifactId><version>1.2-SNAPSHOT</version>
+  <versioning>
+    <snapshot><timestamp>20261109.123456</timestamp><buildNumber>42</buildNumber><localCopy>false</localCopy></snapshot>
+    <lastUpdated>20261109123456</lastUpdated>
+    <snapshotVersions>
+      <snapshotVersion><extension>pom</extension><value>1.2-20261109.123456-42</value><updated>20261109123456</updated></snapshotVersion>
+      <snapshotVersion><classifier>sources</classifier><extension>jar</extension><value>1.2-20261109.123456-42</value><updated>20261109123456</updated></snapshotVersion>
+    </snapshotVersions>
+  </versioning>
+</metadata>

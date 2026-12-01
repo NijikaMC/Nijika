@@ -1,0 +1,106 @@
+{
+  "repositories": [
+    {
+      "id": "neoforge",
+      "name": "NeoForged Maven",
+      "url": "https://maven.neoforged.net/releases/",
+      "enabled": true,
+      "priority": 30
+    },
+    {
+      "id": "forge",
+      "name": "MinecraftForge Maven",
+      "url": "https://maven.minecraftforge.net/",
+      "enabled": true,
+      "priority": 20
+    },
+    {
+      "id": "fabric",
+      "name": "Fabric Maven",
+      "url": "https://maven.fabricmc.net/",
+      "enabled": true,
+      "priority": 10
+    },
+    {
+      "id": "quilt",
+      "name": "Quilt Releases",
+      "url": "https://maven.quiltmc.org/repository/release/",
+      "enabled": true,
+      "priority": 0
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "forge",
+      "name": "Minecraft Forge",
+      "group": "net.minecraftforge",
+      "artifact": "forge",
+      "repository": "forge",
+      "strategy": "forge"
+    },
+    {
+      "id": "neoforge",
+      "name": "NeoForge",
+      "group": "net.neoforged",
+      "artifact": "neoforge",
+      "repository": "neoforge",
+      "strategy": "neoforge"
+    },
+    {
+      "id": "legacyneoforge",
+      "name": "Legacy NeoForge (Minecraft 1.20.1)",
+      "group": "net.neoforged",
+      "artifact": "forge",
+      "repository": "neoforge",
+      "strategy": "legacyneoforge"
+    },
+    {
+      "id": "fabric-loader",
+      "name": "Fabric Loader",
+      "group": "net.fabricmc",
+      "artifact": "fabric-loader",
+      "repository": "fabric",
+      "strategy": "fabricloader"
+    },
+    {
+      "id": "fabric-api",
+      "name": "Fabric API",
+      "group": "net.fabricmc.fabric-api",
+      "artifact": "fabric-api",
+      "repository": "fabric",
+      "strategy": "fabricapi"
+    },
+    {
+      "id": "fabric-loom",
+      "name": "Fabric Loom",
+      "group": "net.fabricmc",
+      "artifact": "fabric-loom",
+      "repository": "fabric",
+      "strategy": "gradleplugin"
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn Mappings",
+      "group": "net.fabricmc",
+      "artifact": "yarn",
+      "repository": "fabric",
+      "strategy": "yarn"
+    },
+    {
+      "id": "quilt-loader",
+      "name": "Quilt Loader",
+      "group": "org.quiltmc",
+      "artifact": "quilt-loader",
+      "repository": "quilt",
+      "strategy": "fabricloader"
+    },
+    {
+      "id": "quilt-mappings",
+      "name": "Quilt Mappings",
+      "group": "org.quiltmc",
+      "artifact": "quilt-mappings",
+      "repository": "quilt",
+      "strategy": "quiltmappings"
+    }
+  ]
+}
