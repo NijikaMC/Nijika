@@ -1,6 +1,6 @@
 # Minecraft 兼容性规则
 
-在 [`examples/config.json`](../examples/config.json) 可以查看每种依赖的仓库和匹配策略。批量标注不删版本，也不改变输入顺序；重复项会各自得到一个结果。
+在 [`examples/config.json`](../../examples/config.json) 可以查看每种依赖的仓库和匹配策略。批量标注不删版本，也不改变输入顺序；重复项会各自得到一个结果。
 
 - `compatible`：所选策略判定版本匹配目标 Minecraft 版本。
 - `incompatible`：所选策略判定不匹配。
@@ -16,7 +16,7 @@
 | NeoForge 1.20.1 | `legacyneoforge` | `net.neoforged:forge` 的 `1.20.1-47.x` 和 `47.x` 均匹配 `1.20.1` |
 | Fabric / Quilt Loader | `fabricloader` | `skip`，保留各自的依赖 ID、坐标和仓库 |
 | Fabric API | `fabricapi` | `API版本+MC版本` |
-| Fabric Loom / Gradle 插件 | `gradleplugin` | `skip`（Rust 策略为 `GradlePlugin`） |
+| Gradle 插件 | `gradleplugin` | `skip`（Rust 策略为 `GradlePlugin`） |
 | Yarn / Quilt Mappings | `yarn` / `quiltmappings` | `MC版本+build.N`，构建号按 MC 版本分别递增 |
 
 ## 自定义策略

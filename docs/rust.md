@@ -18,7 +18,7 @@ To use a local checkout in another project, adjust the path in your `Cargo.toml`
 nijika-core = { path = "../Nijika/crates/nijika-core" }
 ```
 
-See [`offline.rs`](../../crates/nijika-core/examples/offline.rs) for parsing and version filtering, and [`query.rs`](../../crates/nijika-core/examples/query.rs) for setting up a `Resolver` and querying repositories.
+See [`offline.rs`](../crates/nijika-core/examples/offline.rs) for parsing and version filtering, and [`query.rs`](../crates/nijika-core/examples/query.rs) for setting up a `Resolver` and querying repositories.
 
 ## Common APIs
 

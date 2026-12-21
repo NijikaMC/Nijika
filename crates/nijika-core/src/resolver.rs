@@ -5,6 +5,11 @@ use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, future::Future, time::Duration};
 
+#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
+mod native;
+#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
+pub use native::ReqwestTransport;
+
 /// Transport response; only successful responses have a body.
 #[derive(Debug, Clone)]
 pub struct HttpResponse {
@@ -263,51 +268,4 @@ fn validate_metadata(metadata: &MavenMetadata, coordinate: &MavenCoordinate) -> 
         ));
     }
     Ok(())
-}
-
-/// Reqwest transport, excluded from wasm32 even when the default feature is enabled.
-#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
-#[derive(Debug, Clone, Default)]
-pub struct ReqwestTransport {
-    client: reqwest::Client,
-}
-#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
-impl ReqwestTransport {
-    pub fn new() -> Self {
-        Self::default()
-    }
-}
-#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
-impl Transport for ReqwestTransport {
-    async fn get(&self, url: &str, timeout: Duration) -> Result<HttpResponse> {
-        let response = self
-            .client
-            .get(url)
-            .timeout(timeout)
-            .send()
-            .await
-            .map_err(native_error)?;
-        let status = response.status().as_u16();
-        let body = if response.status().is_success() {
-            response.text().await.map_err(native_error)?
-        } else {
-            String::new()
-        };
-        Ok(HttpResponse { status, body })
-    }
-    async fn sleep(&self, duration: Duration) {
-        tokio_sleep(duration).await;
-    }
-}
-#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
-async fn tokio_sleep(duration: Duration) {
-    tokio::time::sleep(duration).await;
-}
-#[cfg(all(feature = "native-http", not(target_arch = "wasm32")))]
-fn native_error(error: reqwest::Error) -> NijikaError {
-    if error.is_timeout() {
-        NijikaError::Timeout
-    } else {
-        NijikaError::Network
-    }
 }

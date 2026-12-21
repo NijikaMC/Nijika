@@ -9,5 +9,7 @@ Nijika 是一个用 Rust 写的 Maven 工具库，主要用于查询 Minecraft �
 
 POM 按原样读取，不生成 Effective POM，也不解析传递依赖。
 
+[使用文档](docs/zh_cn/index.md)
+
 ## 许可证
 本项目使用 [MIT](LICENSE)。

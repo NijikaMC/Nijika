@@ -3,14 +3,16 @@ mod fabric;
 mod forge;
 mod neoforge;
 
+use std::borrow::Cow;
+
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 use crate::{NijikaError, Result};
 
-/// Choose a project-specific encoding or an explicit caller-defined matcher.
-/// Project-specific strategies recognize known encodings; version ordering alone
-/// provides no Minecraft compatibility data.
+/// Choose how to match an artifact version to a Minecraft version.
+/// Strategies for encoded targets recognize known encodings; version ordering
+/// alone provides no Minecraft compatibility data.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum MinecraftVersionStrategy {
@@ -26,7 +28,7 @@ pub enum MinecraftVersionStrategy {
     Yarn,
     /// Recognizes Quilt Mappings' Minecraft target in the MC+build.N encoding.
     QuiltMappings,
-    /// Gradle plugins such as Fabric Loom do not encode a Minecraft target.
+    /// Skip Minecraft compatibility checks for Gradle plugins.
     GradlePlugin,
     /// Literal matching only; caller controls boundaries through `pattern`.
     Prefix,
@@ -58,7 +60,7 @@ pub struct MinecraftVersionMatch {
     pub compatibility: MinecraftCompatibility,
 }
 
-/// Inspect a single version. Built-ins require recognized target and artifact
+/// Inspect a single version. Strategies for encoded targets require recognized
 /// formats and otherwise return `Unknown` rather than guessing.
 /// Fabric/Quilt Loader, GradlePlugin and None return Skip without inspecting the version or target.
 ///
@@ -118,12 +120,17 @@ impl Matcher {
                 })
             }
             MinecraftVersionStrategy::Regex => {
-                let pattern = pattern
-                    .filter(|pattern| !pattern.is_empty())
-                    .ok_or_else(|| NijikaError::InvalidConfig {
+                let pattern = pattern.unwrap_or_default();
+                let expression = if pattern.contains("{mc}") {
+                    Cow::Owned(pattern.replace("{mc}", &regex::escape(mc)))
+                } else {
+                    Cow::Borrowed(pattern)
+                };
+                if expression.is_empty() {
+                    return Err(NijikaError::InvalidConfig {
                         message: "regex strategy requires a nonempty pattern".into(),
-                    })?;
-                let expression = pattern.replace("{mc}", &regex::escape(mc));
+                    });
+                }
                 Regex::new(&expression)
                     .map(Self::Regex)
                     .map_err(|_| NijikaError::InvalidConfig {

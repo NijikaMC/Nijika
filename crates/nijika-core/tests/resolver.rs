@@ -72,7 +72,12 @@ fn add(resolver: &mut Resolver<Scripted>, id: &str, priority: i32) {
 async fn aggregation_retains_provenance_partial_failures_and_priority() {
     let transport = Scripted::default();
     transport.push("high", ok(XML));
-    transport.push("low", ok("<metadata><versioning><versions><version>2.0</version><version>3.0</version></versions></versioning></metadata>"));
+    transport.push(
+        "low",
+        ok("<metadata><versioning><versions>
+            <version>2.0</version><version>3.0</version><version>0-2</version>
+        </versions></versioning></metadata>"),
+    );
     transport.push(
         "broken",
         Ok(HttpResponse {
@@ -98,10 +103,11 @@ async fn aggregation_retains_provenance_partial_failures_and_priority() {
             .iter()
             .map(|v| v.version.as_str())
             .collect::<Vec<_>>(),
-        ["1.0", "2.0-rc1", "2.0", "3.0"]
+        ["0-2", "1.0", "2.0-rc1", "2.0", "3.0"]
     );
-    assert_eq!(result.versions[2].repositories, ["high", "low"]);
-    assert!(!result.versions[1].stable);
+    assert_eq!(result.versions[0].repositories, ["low"]);
+    assert_eq!(result.versions[3].repositories, ["high", "low"]);
+    assert!(!result.versions[2].stable);
     assert_eq!(result.successful_repositories, ["high", "low"]);
     assert_eq!(result.errors[0].repository, "broken");
     assert_eq!(result.errors[0].error, NijikaError::Http { status: 404 });

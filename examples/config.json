@@ -71,14 +71,6 @@
       "strategy": "fabricapi"
     },
     {
-      "id": "fabric-loom",
-      "name": "Fabric Loom",
-      "group": "net.fabricmc",
-      "artifact": "fabric-loom",
-      "repository": "fabric",
-      "strategy": "gradleplugin"
-    },
-    {
       "id": "yarn",
       "name": "Yarn Mappings",
       "group": "net.fabricmc",

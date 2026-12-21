@@ -248,11 +248,9 @@ impl Item {
                 .cmp(&qualifier_rank(b))
                 .then_with(|| a.cmp(b)),
             (Self::List(a, _), Self::List(b, _)) => compare_lists(a, b),
-            // A scalar qualifier and its singleton list share one ordering.
-            (Self::List(a, _), Self::Qualifier(_)) => compare_lists(a, std::slice::from_ref(other)),
-            (Self::Qualifier(_), Self::List(b, _)) => compare_lists(std::slice::from_ref(self), b),
-            (Self::Number(_), _) => Ordering::Greater,
-            (Self::Qualifier(_) | Self::List(..), Self::Number(_)) => Ordering::Less,
+            // Maven orders unlike items as qualifier < nested list < number.
+            (Self::Number(_), _) | (Self::List(..), Self::Qualifier(_)) => Ordering::Greater,
+            (_, Self::Number(_)) | (Self::Qualifier(_), Self::List(..)) => Ordering::Less,
         }
     }
 }
@@ -271,6 +269,8 @@ fn qualifier_rank(value: &str) -> u8 {
 }
 
 fn normalize(items: &mut Vec<Item>) {
+    // Strip neutral components even before a sublist, but keep its nesting:
+    // `0-2` normalizes to [[2]], not [2], so it still sorts before `1`.
     let mut index = items.len();
     while index > 0 {
         index -= 1;
@@ -279,16 +279,6 @@ fn normalize(items: &mut Vec<Item>) {
         } else if !matches!(items[index], Item::List(..)) {
             break;
         }
-    }
-    // Removing a zero prefix can leave an otherwise meaningless extra list
-    // layer, e.g. 1-0.alpha -> [1, [[alpha]]]. Canonicalize that wrapper so the
-    // qualifier has the same order against releases, service packs and numbers
-    // as 1-alpha. Children have already been normalized bottom-up.
-    if matches!(items.as_slice(), [Item::List(..)]) {
-        let Item::List(child, _) = items.pop().unwrap() else {
-            unreachable!()
-        };
-        *items = child;
     }
 }
 

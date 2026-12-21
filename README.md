@@ -9,8 +9,8 @@ Nijika is a Rust library for querying Maven repositories for Minecraft mod devel
 
 Nijika reads raw POMs. It does not build an effective POM or resolve transitive dependencies.
 
-
+[Documentation](docs/index.md)
 
 ## License
 
-Nijika is licensed under the [MIT License](../../LICENSE).
+Nijika is licensed under the [MIT License](LICENSE).

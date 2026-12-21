@@ -114,9 +114,12 @@ test("version exports and Minecraft compatibility filtering delegate to Rust", (
   expect(compareMavenVersions("1-rc1", "1")).toBe(-1);
   expect(compareMavenVersions("1-final", "1")).toBe(0);
   expect(compareMavenVersions("2", "1")).toBe(1);
-  const input = ["2", "1", "1-beta"];
-  expect(sortMavenVersions(input)).toStrictEqual(["1-beta", "1", "2"]);
-  expect(input).toStrictEqual(["2", "1", "1-beta"]);
+  expect(compareMavenVersions("0-2", "1")).toBe(-1);
+  expect(compareMavenVersions("0-2", "2")).toBe(-1);
+  const input = ["2", "1", "0-2", "1-beta"];
+  expect(sortMavenVersions(input)).toStrictEqual(["0-2", "1-beta", "1", "2"]);
+  expect(input).toStrictEqual(["2", "1", "0-2", "1-beta"]);
+  expect(filterMavenVersions(input, { minimum: "1" })).toStrictEqual(["2", "1"]);
   expect(filterMavenVersions(input, { stableOnly: true, minimum: "1", maximum: "1", prefix: "1" })).toStrictEqual(["1"]);
   const unusual = ["1-sp", "1-0.alpha.1", "1"];
   expect(sortMavenVersions(unusual)).toStrictEqual(["1-0.alpha.1", "1", "1-sp"]);
@@ -152,6 +155,27 @@ test("version exports and Minecraft compatibility filtering delegate to Rust", (
     { version: "1x21x1-build", compatibility: "incompatible" }, { version: "1.21.1-build", compatibility: "compatible" },
   ]);
   expect(() => filterMinecraftVersions([], "1.21.1", "regex")).toThrowError(nijikaError("invalidConfig"));
+});
+
+test("an empty expanded regex rejects both filtering and configured queries", async () => {
+  expect(() => filterMinecraftVersions(["1.20.1", "1.21.1", "unknown"], "", "regex", "{mc}"))
+    .toThrowError(nijikaError("invalidConfig"));
+
+  const client = MavenClient.fromConfig({
+    repositories: [{ id: "regex", url: `${origin}/regex/` }],
+    dependencies: [
+      { id: "demo", group: "org.example", artifact: "demo", repository: "regex", strategy: "regex", pattern: "{mc}" },
+    ],
+  });
+  try {
+    await expect(client.queryDependency("demo", "")).rejects.toEqual(nijikaError("invalidConfig"));
+    const result = await client.queryDependency("demo", "1.0");
+    expect(result.matches).toStrictEqual([
+      { version: "1.0", compatibility: "compatible" },
+      { version: "2.0-rc1", compatibility: "incompatible" },
+      { version: "2.0", compatibility: "incompatible" },
+    ]);
+  } finally { client.free(); }
 });
 
 test("compatibility opt-out marks loader, Gradle plugin and unclassified versions as skip", () => {
@@ -314,11 +338,11 @@ test("compatibility opt-out preserves configured query versions and reentrant st
     repositories: [{ id: "a", url: `${origin}/a/` }],
     dependencies: [
       { id: "loader", group: "org.example", artifact: "demo", repository: "a", strategy: "fabricloader" },
-      { id: "loom", group: "org.example", artifact: "demo", repository: "a", strategy: "gradleplugin" },
+      { id: "plugin", group: "org.example", artifact: "demo", repository: "a", strategy: "gradleplugin" },
     ],
   });
   try {
-    for (const id of ["loader", "loom"]) {
+    for (const id of ["loader", "plugin"]) {
       const result = await client.queryDependency(id, "");
       expect(result.result.successfulRepositories).toStrictEqual(["a"]);
       expect(result.result.versions).toStrictEqual([

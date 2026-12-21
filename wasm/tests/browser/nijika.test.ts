@@ -70,16 +70,16 @@ test("web WASM keeps unknown loader compatibility distinct from incompatibility"
   ]);
 });
 
-test("web WASM compatibility opt-out preserves Loader and Loom query versions", async () => {
+test("web WASM compatibility opt-out preserves loader and plugin query versions", async () => {
   const client = MavenClient.fromConfig({
     repositories: [{ id: "fixture", url: new URL("/__nijika_fixtures__/", window.location.href).href }],
     dependencies: [
       { id: "loader", group: "org.example", artifact: "demo", repository: "fixture", strategy: "fabricloader" },
-      { id: "loom", group: "org.example", artifact: "demo", repository: "fixture", strategy: "gradleplugin" },
+      { id: "plugin", group: "org.example", artifact: "demo", repository: "fixture", strategy: "gradleplugin" },
     ],
   });
   try {
-    for (const [id, strategy] of [["loader", "fabricloader"], ["loom", "gradleplugin"]] as const) {
+    for (const [id, strategy] of [["loader", "fabricloader"], ["plugin", "gradleplugin"]] as const) {
       expect(filterMinecraftVersions(["0.16.0", "1.21.1+build.1"], "", strategy)).toEqual([
         { version: "0.16.0", compatibility: "skip" },
         { version: "1.21.1+build.1", compatibility: "skip" },

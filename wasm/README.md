@@ -4,7 +4,7 @@
 
 ## 环境
 
-- Rust、WASM target、wasm-pack 和 Node/pnpm 版本见 [WASM 构建说明](../docs/wasm.md#构建-wasm)。测试使用稳定版 Rust，`wasm-pack` 须在 PATH 上。
+- Rust、WASM target、wasm-pack 和 Node/pnpm 版本见 [WASM 构建说明](../docs/zh_cn/wasm.md#构建-wasm)。测试使用稳定版 Rust，`wasm-pack` 须在 PATH 上。
 - Vitest Preview 需要可见浏览器。独立的 Rust 浏览器测试则需要 Chrome 和匹配的 ChromeDriver。
 
 ## 命令
@@ -29,7 +29,7 @@ pnpm run build:wasm:bundler
 pnpm run test:browser
 ```
 
-`build:wasm` 同时构建 web 和 bundler 包；只需 bundler 包时，执行 `build:wasm:bundler`。产物位置见 [WASM 构建说明](../docs/wasm.md#构建-wasm)。
+`build:wasm` 同时构建 web 和 bundler 包；只需 bundler 包时，执行 `build:wasm:bundler`。产物位置见 [WASM 构建说明](../docs/zh_cn/wasm.md#构建-wasm)。
 
 `test:browser` 用 wasm-bindgen 在 headless Chrome 中运行 Rust 浏览器测试。CI 使用这套独立测试，不运行下面的 Vitest Preview。
 

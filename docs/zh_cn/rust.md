@@ -45,7 +45,7 @@ fn main() -> nijika_core::Result<()> {
 }
 ```
 
-如果要把解析和网络查询分开看，可以直接读 [`offline.rs`](../crates/nijika-core/examples/offline.rs) 和 [`query.rs`](../crates/nijika-core/examples/query.rs)。
+如果要把解析和网络查询分开看，可以直接读 [`offline.rs`](../../crates/nijika-core/examples/offline.rs) 和 [`query.rs`](../../crates/nijika-core/examples/query.rs)。
 
 ## 常用 API
 

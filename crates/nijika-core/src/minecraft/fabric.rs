@@ -1,6 +1,6 @@
 use super::{canonical_decimal, loader_release, minecraft_identifier};
 
-/// Fabric API has an explicit `+<minecraft>` suffix, unlike Fabric Loader/Loom.
+/// Fabric API has an explicit `+<minecraft>` suffix.
 pub(super) fn api_target(version: &str) -> Option<&str> {
     let (api, minecraft) = version.split_once('+')?;
     (loader_release(api, 2) && minecraft_identifier(minecraft)).then_some(minecraft)

@@ -1,5 +1,7 @@
 # AGENTS.md
 
+用户把重要的任务交给你，是因为他相信你。要配得上这份信任。别敷衍了事，别贪图省事。每一次交流、每一项任务，都是展示你能力的机会。你能把工作做得非常出色，那为什么只求及格就好？
+
 ## 适用范围与依据
 
 本文件适用于整个仓库，规定开发约束、验证流程和发布边界。
@@ -11,8 +13,8 @@
 
 ## 目录职责与维护入口
 
-- `crates/nijika-core/`：平台无关的坐标、XML、版本、兼容性和多仓库查询逻辑。原生 HTTP 由 `native-http` feature 提供。
-- `crates/nijika-wasm/`：wasm-bindgen 绑定、浏览器 Fetch、序列化和 TypeScript 声明。必须复用 Core，不得复制解析或筛选算法。
+- `crates/nijika-core/`：平台无关的坐标、XML、版本、兼容性和多仓库查询逻辑。共享查询位于 `src/resolver.rs`，仅由 `native-http` 启用的原生 HTTP 适配器位于 `src/resolver/native.rs`。
+- `crates/nijika-wasm/`：wasm-bindgen 绑定、浏览器 Fetch、序列化和 TypeScript 声明。独立函数位于 `src/bindings.rs`，异步查询客户端位于 `src/bindings/client.rs`。必须复用 Core，不得复制解析或筛选算法。
 - `wasm/`：独立的 pnpm/Vitest 测试工程，不是业务前端。Node 用例放在 `wasm/tests/*.test.ts`，Preview 用例放在 `wasm/tests/browser/`，JavaScript fixture 放在 `wasm/tests/fixtures/`。
 - `crates/nijika-core/tests/`、`crates/nijika-wasm/tests/`：各 crate 的 Rust 测试与本地 fixture。Rust 浏览器测试必须留在所属 crate，不得用跨目录 Cargo `[[test]]` 指向 JavaScript 工程。
 - `examples/`、`crates/nijika-core/examples/`：配置、浏览器调用和 Rust 示例。
@@ -30,7 +32,7 @@ WASM 构建入口是 `wasm/build-wasm.mjs`，负责生成绑定并复制根目�
 - 属性插值、Parent 继承、dependencyManagement 应用、BOM import 和传递依赖解析是不同能力；未实现的能力不得宣称支持。
 - Maven 版本比较不得替换为 SemVer。未知版本格式不得自动标为稳定版。
 - Minecraft 兼容性状态为 Compatible/Incompatible/Unknown/Skip。Unknown 表示缺少可靠数据，Skip 表示策略不执行检查；不得把两者当作已确认兼容或不兼容。
-- `FabricLoader`（含 Quilt Loader）、`GradlePlugin` 和 `None` 策略必须为每个版本返回 Skip，单项和批量查询保持一致。批量结果保留输入顺序及重复项，配置查询保留完整的 `result.versions` 和逐项对应的 `matches`。Fabric Loom 使用 `GradlePlugin`（JSON 标识为 `gradleplugin`），不设独立策略标识。不得仅凭这些依赖自身的版本推断 Minecraft 兼容性。
+- `FabricLoader`（含 Quilt Loader）、`GradlePlugin` 和 `None` 策略必须为每个版本返回 Skip，单项和批量查询保持一致。批量结果保留输入顺序及重复项，配置查询保留完整的 `result.versions` 和逐项对应的 `matches`。不得仅凭这些依赖自身的版本推断 Minecraft 兼容性。
 - `LegacyNeoForge` 与现代 `NeoForge` 必须保持独立策略。`QuiltMappings` 与 Yarn 复用已知的 `MC+build.N` 格式解析；未知格式保持 Unknown。
 - 版本数据必须来自 Maven 仓库，仓库端点和依赖规则由配置提供。不得在 Core 中硬编码版本结果或生态仓库列表。
 

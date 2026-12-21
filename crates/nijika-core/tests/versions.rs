@@ -1,5 +1,6 @@
 use std::cmp::Ordering;
 
+use nijika_core::NijikaError;
 use nijika_core::minecraft::{
     MinecraftCompatibility::{Compatible, Incompatible, Skip, Unknown},
     MinecraftVersionStrategy as Strategy, compatibility, filter_minecraft_versions,
@@ -74,6 +75,24 @@ fn maven_qualifiers_and_nested_numeric_lists() {
 }
 
 #[test]
+fn neutral_components_do_not_erase_maven_list_boundaries() {
+    assert_ordered(&["0", "0-0-2", "0-1", "0-2", "0.1", "1", "2"]);
+    assert_ordered(&["1", "1--2", "1-1", "1-2", "1.1"]);
+    assert_ordered(&["1-alpha", "1-alpha1", "1-0.alpha", "1-0.alpha1", "1"]);
+
+    let versions = strings(&["2", "0-2", "1", "0.0-2", "0-1", "0.1"]);
+    let bounds = VersionFilter {
+        minimum: Some("0-2".into()),
+        maximum: Some("1".into()),
+        ..Default::default()
+    };
+    assert_eq!(
+        filter_versions(&versions, &bounds),
+        strings(&["0-2", "1", "0.0-2", "0.1"])
+    );
+}
+
+#[test]
 fn aliases_zero_normalization_and_separator_equivalence() {
     for (a, b) in [
         ("1", "1.0.0"),
@@ -92,10 +111,10 @@ fn aliases_zero_normalization_and_separator_equivalence() {
         ("1.0a", "1-a"),
         ("1-UNKNOWN", "1-unknown"),
         ("", "0"),
-        ("1-0.alpha", "1-alpha"),
-        ("1-0.0.alpha", "1-alpha"),
-        ("1-0.alpha1", "1-alpha1"),
-        ("1--2", "1-2"),
+        ("1-0.0.alpha", "1-0.alpha"),
+        ("1-0.alpha1", "1-0.a1"),
+        ("1--2", "1-0-2"),
+        ("0.0-2", "0-2"),
     ] {
         assert_eq!(compare_versions(a, b), Ordering::Equal, "{a} == {b}");
         assert_eq!(compare_versions(b, a), Ordering::Equal, "{b} == {a}");
@@ -136,6 +155,11 @@ fn comparison_is_antisymmetric_and_transitive_even_for_unusual_formats() {
     let versions = [
         "",
         "0",
+        "0-2",
+        "0.0-2",
+        "0.1",
+        "0-0-2",
+        "2",
         "1",
         "1.0",
         "1-final",
@@ -563,6 +587,28 @@ fn explicit_matchers_support_literals_and_regex_with_escaped_mc() {
     );
     assert_eq!(
         compatibility("1.20.1-2-extra", "1.20.1", Strategy::Regex, pattern).unwrap(),
+        Incompatible
+    );
+}
+
+#[test]
+fn regex_requires_a_nonempty_expression_after_substitution() {
+    for pattern in ["{mc}", "{mc}{mc}"] {
+        assert!(matches!(
+            compatibility("1.20.1", "", Strategy::Regex, Some(pattern)),
+            Err(NijikaError::InvalidConfig { .. })
+        ));
+        assert!(matches!(
+            filter_minecraft_versions(&[], "", Strategy::Regex, Some(pattern)),
+            Err(NijikaError::InvalidConfig { .. })
+        ));
+    }
+    assert_eq!(
+        compatibility("1.20.1", "", Strategy::Regex, Some(r"^1\.20\.")).unwrap(),
+        Compatible
+    );
+    assert_eq!(
+        compatibility("1.20.1", "", Strategy::Regex, Some("^{mc}$")).unwrap(),
         Incompatible
     );
 }
