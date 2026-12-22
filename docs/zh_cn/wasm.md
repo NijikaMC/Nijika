@@ -11,7 +11,9 @@ pnpm --dir wasm install
 pnpm --dir wasm run build:wasm
 ```
 
-产物位于 `crates/nijika-wasm/`：浏览器直接加载 `pkg-web`，构建工具使用 `pkg-bundler`。只构建一个目标或在 Windows 上配置工具链时，见[构建约定](../../AGENTS.md#构建环境与-wasm-产物)。
+产物位于 `crates/nijika-wasm/`：浏览器直接加载 `pkg-web`，支持 WASM 的构建工具使用 `pkg-bundler`。如果只需要其中一个包，把最后一条命令中的 `build:wasm` 换成 `build:wasm:web` 或 `build:wasm:bundler`。
+
+在 Windows 上，Rust 的 MSVC 工具链需要 MSVC Build Tools，GNU 工具链需要 MinGW-w64。请确保能在 `PATH` 中找到链接器。
 
 ## 浏览器调用
 

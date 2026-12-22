@@ -11,7 +11,9 @@ pnpm --dir wasm install
 pnpm --dir wasm run build:wasm
 ```
 
-The build writes `pkg-web` and `pkg-bundler` under `crates/nijika-wasm/`. See the [build notes](../AGENTS.md#构建环境与-wasm-产物) for individual targets and Windows toolchain requirements.
+The build creates `pkg-web` for direct browser imports and `pkg-bundler` for WASM-aware bundlers under `crates/nijika-wasm/`. To build just one package, replace `build:wasm` in the last command with `build:wasm:web` or `build:wasm:bundler`.
+
+On Windows, use MSVC Build Tools for the MSVC Rust toolchain or MinGW-w64 for the GNU toolchain. Make sure the linker is on `PATH`.
 
 ## Browser example
 

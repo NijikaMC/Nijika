@@ -42,5 +42,3 @@ pnpm run test:preview
 Preview 先构建 web WASM，再以 watch 模式启动 Vitest UI。如果没有自动打开浏览器，访问终端显示的地址。修改 `tests/browser/*.test.ts` 后会重新运行；按 Ctrl+C 停止。
 
 浏览器用例覆盖 WASM 初始化、Metadata/POM 解析、版本筛选、兼容性状态（含 `skip`）和 Fetch。Fetch 只访问预览服务上的同源 XML fixture；预览服务不代理外部仓库，也不能绕过 CORS。Preview 不支持 headless。
-
-开发约定、版本升级注意事项和完整验证清单见 [AGENTS.md](../AGENTS.md)。
