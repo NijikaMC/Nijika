@@ -111,6 +111,8 @@ Keep the project overview and entry points in [README.md](README.md), API usage 
 
 `nijika-core` ships as an independent Rust crate. Keep its fixtures inside the crate. Every WASM package must include the `.wasm` binary, JavaScript bindings, TypeScript declarations, README and license. Exclude tests and credentials from runtime packages.
 
-**Pushing a tag matching `v*.*.*` triggers the npm release workflow.** Before pushing a release tag, verify the package name and version are available, inspect the package contents and confirm publishing permissions. Do not assume a name is reserved. The tag without its leading `v` must match both `[workspace.package].version` and the generated npm package version.
+**Publishing a GitHub Release or manually running the Publish npm package workflow triggers an npm publish.** A manual run uses the workspace version from the selected ref. For tag refs, the tag without its leading `v` must match `[workspace.package].version`. The generated npm package version must always match the workspace version.
+
+Before either action, verify the package name and version are available, inspect the package contents and confirm publishing permissions. Do not assume a name is reserved.
 
 The workflow uses the `NPM_TOKEN` repository secret to publish only `crates/nijika-wasm/pkg-bundler/` as the public `nijika-wasm` package with provenance. The web and Node builds support verification and are not published.

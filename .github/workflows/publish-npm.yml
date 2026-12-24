@@ -2,8 +2,8 @@ name: Publish npm package
 
 on:
   release:
-      types: [published]
-    
+    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,18 +44,19 @@ jobs:
       - name: Install wasm-pack
         run: cargo install wasm-pack --locked
 
-      - name: Verify tag version
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
+      - name: Resolve release version
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const tag = process.env.RELEASE_TAG.replace(/^v/, '');
           const cargo = fs.readFileSync('Cargo.toml', 'utf8');
           const section = cargo.match(/\[workspace\.package\]([\s\S]*?)(?=\n\[|$)/)?.[1];
           const version = section?.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
           if (!version) throw new Error('workspace.package.version is missing');
-          if (tag !== version) throw new Error(`Tag v${tag} does not match workspace version ${version}`);
+          if (process.env.GITHUB_REF_TYPE === 'tag') {
+            const tag = process.env.GITHUB_REF_NAME;
+            if (tag.replace(/^v/, '') !== version) throw new Error(`Tag ${tag} does not match workspace version ${version}`);
+          }
+          fs.appendFileSync(process.env.GITHUB_ENV, `RELEASE_VERSION=${version}\n`);
           console.log(`Publishing version ${version}`);
           NODE
 
@@ -90,12 +91,10 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const packageJson = JSON.parse(fs.readFileSync('crates/nijika-wasm/pkg-bundler/package.json', 'utf8'));
-          const tag = process.env.RELEASE_TAG.replace(/^v/, '');
+          const version = process.env.RELEASE_VERSION;
           if (packageJson.name !== 'nijika-wasm') throw new Error(`Unexpected package name: ${packageJson.name}`);
-          if (packageJson.version !== tag) throw new Error(`Package version ${packageJson.version} does not match tag ${tag}`);
+          if (packageJson.version !== version) throw new Error(`Package version ${packageJson.version} does not match workspace version ${version}`);
           NODE
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
 
       # pkg-web is built for the declaration check; pkg-bundler is the published npm package.
       - name: Publish to npm
