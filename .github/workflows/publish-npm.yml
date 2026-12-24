@@ -7,18 +7,19 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  publish:
-    name: Build and publish nijika-wasm
+  build:
+    name: Build and test nijika-wasm
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -34,9 +35,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
-          cache-dependency-path: wasm/pnpm-lock.yaml
+          package-manager-cache: false
 
       - name: Install JavaScript dependencies
         run: pnpm --dir wasm install --frozen-lockfile
@@ -86,7 +85,7 @@ jobs:
       - name: Check TypeScript declarations
         run: pnpm --dir wasm run typecheck
 
-      - name: Verify npm package version
+      - name: Verify npm package identity
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -94,11 +93,36 @@ jobs:
           const version = process.env.RELEASE_VERSION;
           if (packageJson.name !== 'nijika-wasm') throw new Error(`Unexpected package name: ${packageJson.name}`);
           if (packageJson.version !== version) throw new Error(`Package version ${packageJson.version} does not match workspace version ${version}`);
+          const repository = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
+          if (packageJson.repository?.url !== repository) throw new Error(`Expected package repository ${repository}`);
           NODE
 
-      # pkg-web is built for the declaration check; pkg-bundler is the published npm package.
-      - name: Publish to npm
+      - name: Upload the verified bundler package
+        uses: actions/upload-artifact@v7
+        with:
+          name: nijika-wasm
+          path: crates/nijika-wasm/pkg-bundler/
+          if-no-files-found: error
+
+  publish:
+    name: Publish nijika-wasm to npm
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Set up Node.js with an OIDC-capable npm CLI
+        uses: actions/setup-node@v7
+        with:
+          node-version: ">=24.11.0 <25"
+          package-manager-cache: false
+
+      - name: Download the verified bundler package
+        uses: actions/download-artifact@v8
+        with:
+          name: nijika-wasm
+          path: crates/nijika-wasm/pkg-bundler/
+
+      - name: Publish via npm Trusted Publishing
         working-directory: crates/nijika-wasm/pkg-bundler
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --ignore-scripts

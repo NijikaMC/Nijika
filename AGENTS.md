@@ -115,4 +115,6 @@ Keep the project overview and entry points in [README.md](README.md), API usage 
 
 Before either action, verify the package name and version are available, inspect the package contents and confirm publishing permissions. Do not assume a name is reserved.
 
-The workflow uses the `NPM_TOKEN` repository secret to publish only `crates/nijika-wasm/pkg-bundler/` as the public `nijika-wasm` package with provenance. The web and Node builds support verification and are not published.
+Use [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) on GitHub-hosted runners. Grant `id-token: write` only to the publish job. It publishes the verified `crates/nijika-wasm/pkg-bundler/` artifact as the public `nijika-wasm` package without a stored npm token. npm generates provenance automatically. The web and Node builds are for verification only.
+
+In the npm package settings, authorize direct `npm publish` from GitHub Actions for `NijikaMC/Nijika` and the workflow filename `publish-npm.yml`. Leave the environment name blank. Keep the WASM crate's `repository` URL in sync with the GitHub repository.
