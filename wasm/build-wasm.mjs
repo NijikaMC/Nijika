@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,8 +25,5 @@ for (const target of new Set(targets)) {
     process.exit(1);
   }
   if (result.status !== 0) process.exit(result.status ?? 1);
-  mkdirSync(output, { recursive: true });
-  for (const asset of ["README.md", "LICENSE"]) {
-    copyFileSync(resolve(root, asset), resolve(output, asset));
-  }
+  copyFileSync(resolve(root, "LICENSE"), resolve(output, "LICENSE"));
 }

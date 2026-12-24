@@ -48,7 +48,7 @@ When a public API changes, update Core, the WASM bindings, TypeScript declaratio
 
 Make sure Rust, the linker and `wasm-pack` are on `PATH`. On Windows, use MSVC Build Tools or MinGW-w64 to match the Rust toolchain. WASM builds require the `wasm32-unknown-unknown` target.
 
-Use [wasm/build-wasm.mjs](wasm/build-wasm.mjs) to generate bindings and copy the root `README.md` and `LICENSE`. Without arguments it builds both web and bundler packages. To build one target, use the corresponding command:
+Use [wasm/build-wasm.mjs](wasm/build-wasm.mjs) to build the packages. `wasm-pack` copies the [WASM crate README](crates/nijika-wasm/README.md) into each package, and the script adds the root `LICENSE`. Without arguments it builds both web and bundler packages. To build one target, use the corresponding command:
 
 | Command | Output | Consumer |
 | --- | --- | --- |

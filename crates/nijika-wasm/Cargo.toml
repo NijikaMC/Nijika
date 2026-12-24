@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 description = "Browser WebAssembly bindings for Nijika"
 repository = "https://github.com/NijikaMC/Nijika"
-readme = "README.md"
+readme = "./README.md"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
